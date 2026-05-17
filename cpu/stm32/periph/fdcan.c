@@ -324,8 +324,9 @@ static int filter_is_set(FDCAN_GlobalTypeDef *can, uint8_t filter_id)
                   fls_ram_address
                   );
 
+            /* Slot in use only if both type and routing are enabled */
             if (((*fls_ram_address & FDCAN_SRAM_FLS_SFT) != FDCAN_SRAM_FLS_SFT_DISABLED)
-                || ((*fls_ram_address & FDCAN_SRAM_FLS_SFEC) != FDCAN_SRAM_FLS_SFEC_DISABLED)) {
+                && ((*fls_ram_address & FDCAN_SRAM_FLS_SFEC) != FDCAN_SRAM_FLS_SFEC_DISABLED)) {
                 DEBUG("%s: FDCAN%u filter %u is enabled by SFT(%lx) and SFEC(%lx)\n",
                   __func__, get_channel_id(can),
                   filter_id,
