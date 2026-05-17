@@ -1268,6 +1268,8 @@ static int _set(candev_t *candev, canopt_t opt, void *value, size_t value_len)
                     case CANOPT_STATE_LOOPBACK:
                         DEBUG("%s: FDCAN%u loopback\n", __func__, get_channel_id(can));
                         res = set_mode(can, MODE_INIT);
+                        /* TEST register is write-protected until CCCR.TEST is set */
+                        can->CCCR |= FDCAN_CCCR_TEST;
                         can->TEST |= FDCAN_TEST_LBCK;
                         can->CCCR |= FDCAN_CCCR_MON;
                         res += set_mode(can, MODE_NORMAL);
