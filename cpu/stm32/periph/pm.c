@@ -56,7 +56,7 @@
 #define PM_STOP_CONFIG  (0)
 #elif defined(CPU_FAM_STM32U3)
 #define PM_STOP_CONFIG  (PWR_CR1_LPMS_0)
-#elif defined(CPU_FAM_STM32U5)
+#elif defined(CPU_FAM_STM32U5) || defined(CPU_FAM_STM32H5)
 #define PM_STOP_CONFIG  (0)
 #elif defined(CPU_FAM_STM32H7)
 /* Low power deep sleep with SVOS5 Scale 5 and flash in low power mode if in DSTOP */
@@ -86,6 +86,8 @@
 #define PM_STANDBY_CONFIG   (0)
 #elif defined(CPU_FAM_STM32U3) || defined(CPU_FAM_STM32U5)
 #define PM_STANDBY_CONFIG   (0)
+#elif defined(CPU_FAM_STM32H5)
+#define PM_STANDBY_CONFIG   (PWR_PMCR_LPMS)
 #elif defined(CPU_FAM_STM32H7)
     /* Set D1 and D2 domains to enter DStandby */
 #  define PM_STANDBY_CONFIG   (PWR_CPUCR_PDDS_D1 | PWR_CPUCR_PDDS_D2 | PWR_CPUCR_PDDS_D3)
@@ -116,6 +118,9 @@
 #  define PWR_CR_REG     PWR->CR1
 #  define PWR_WUP_REG    PWR->WKUPEPR
 #  define PWR_CPUCR_REG  PWR->CPUCR
+#elif defined(CPU_FAM_STM32H5)
+#define PWR_CR_REG     PWR->PMCR
+#define PWR_WUP_REG    PWR->WUCR
 #else
 #define PWR_CR_REG     PWR->CR
 #define PWR_WUP_REG    PWR->CSR

@@ -361,7 +361,7 @@ void cpu_init(void)
 #elif defined(CPU_FAM_STM32U3)
     periph_clk_en(AHB12, RCC_AHB1ENR2_PWREN);
 #elif !defined(CPU_FAM_STM32WB) && !defined(CPU_FAM_STM32MP1) &&  \
-    !defined(CPU_FAM_STM32WL)
+    !defined(CPU_FAM_STM32WL) && !defined(CPU_FAM_STM32H5)
     periph_clk_en(APB1, BIT_APB_PWREN);
 #endif
 #if defined(CPU_FAM_STM32F0) || defined(CPU_FAM_STM32F1) || \
