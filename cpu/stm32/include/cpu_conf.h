@@ -68,7 +68,7 @@ extern "C" {
  * @brief   Flash page configuration
  * @{
  */
-#if defined(CPU_FAM_STM32U5)
+#if defined(CPU_FAM_STM32H5) || defined(CPU_FAM_STM32U5)
 #  define FLASHPAGE_SIZE                (8192U)
 #elif defined(CPU_FAM_STM32WB)
 #  define FLASHPAGE_SIZE                (4096U)
