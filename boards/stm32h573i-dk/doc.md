@@ -15,6 +15,7 @@ and a user button.
 - GPIO, user LEDs and button
 - Timer (TIM2)
 - CAN FD (FDCAN2 on PB5/PB6, wired to the on-board transceiver)
+- Ethernet (RMII, on-board LAN8742A PHY)
 
 ## Flashing the board
 
