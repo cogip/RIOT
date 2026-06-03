@@ -31,6 +31,7 @@
 #include "periph_cpu.h"
 #include "clk_conf.h"
 #include "cfg_timer_tim2.h"
+#include "mii.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -56,6 +57,28 @@ static const uart_conf_t uart_config[] = {
 #define UART_0_ISR          (isr_usart1)
 
 #define UART_NUMOF          ARRAY_SIZE(uart_config)
+/** @} */
+
+/**
+ * @name    Ethernet configuration
+ * @{
+ */
+static const eth_conf_t eth_config = {
+    .mode = RMII,
+    .speed = MII_BMCR_SPEED_100 | MII_BMCR_FULL_DPLX,
+    .phy_addr = 0x00,
+    .pins = {
+        GPIO_PIN(PORT_G, 13),       /* RMII_TXD0     */
+        GPIO_PIN(PORT_G, 12),       /* RMII_TXD1     */
+        GPIO_PIN(PORT_G, 11),       /* RMII_TX_EN    */
+        GPIO_PIN(PORT_C, 4),        /* RMII_RXD0     */
+        GPIO_PIN(PORT_C, 5),        /* RMII_RXD1     */
+        GPIO_PIN(PORT_A, 7),        /* RMII_CRS_DV   */
+        GPIO_PIN(PORT_C, 1),        /* ETH_MDC       */
+        GPIO_PIN(PORT_A, 2),        /* ETH_MDIO      */
+        GPIO_PIN(PORT_A, 1),        /* RMII_REF_CLK  */
+    }
+};
 /** @} */
 
 #ifdef __cplusplus
