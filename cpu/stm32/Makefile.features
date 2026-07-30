@@ -28,7 +28,7 @@ ifneq (f1,$(CPU_FAM))
   FEATURES_PROVIDED += periph_gpio_ll_switch_dir
 endif
 
-ifneq (,$(filter $(CPU_FAM),c0 f0 f1 f3 g0 g4 l0 l1 l4 l5 u5 wb wl))
+ifneq (,$(filter $(CPU_FAM),c0 f0 f1 f3 g0 g4 h5 l0 l1 l4 l5 u5 wb wl))
   # The STM32G491 has "Category 4" flash which is currently not supported by
   # the flashpage peripheral driver.
   ifeq (,$(filter stm32g491%,$(CPU_MODEL)))
