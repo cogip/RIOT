@@ -71,6 +71,37 @@ int riotboot_slot_other(void)
     return riotboot_slot_current() ? 0 : 1;
 }
 
+int riotboot_slot_choose_except(int except)
+{
+    uint32_t version = 0;
+    int slot = -1;
+
+    for (unsigned i = 0; i < riotboot_slot_numof; i++) {
+        if ((int)i == except) {
+            continue;
+        }
+        const riotboot_hdr_t *hdr = riotboot_slot_get_hdr(i);
+        if (riotboot_slot_validate(i)) {
+            /* skip slot if metadata broken */
+            continue;
+        }
+        if (hdr->start_addr != riotboot_slot_get_image_startaddr(i)) {
+            continue;
+        }
+        if (slot == -1 || hdr->version > version) {
+            version = hdr->version;
+            slot = i;
+        }
+    }
+
+    return slot;
+}
+
+int riotboot_slot_choose(void)
+{
+    return riotboot_slot_choose_except(-1);
+}
+
 void riotboot_slot_jump(unsigned slot)
 {
     _riotboot_slot_jump_to_image(riotboot_slot_get_hdr(slot));
