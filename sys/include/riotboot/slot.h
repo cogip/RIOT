@@ -44,6 +44,26 @@ int riotboot_slot_current(void);
 int riotboot_slot_other(void);
 
 /**
+ * @brief  Choose the slot to boot: highest-version valid slot
+ *
+ * @returns the slot number to boot, or -1 if none is bootable
+ */
+int riotboot_slot_choose(void);
+
+/**
+ * @brief  Choose the slot to boot, ignoring one slot
+ *
+ * Same as @ref riotboot_slot_choose but the slot @p except is excluded from
+ * the selection. Used to fall back to another slot (rollback) without touching
+ * flash. Pass -1 to exclude nothing.
+ *
+ * @param[in] except    slot to exclude, or -1 for none
+ *
+ * @returns the slot number to boot, or -1 if none is bootable
+ */
+int riotboot_slot_choose_except(int except);
+
+/**
  * @brief  Get jump-to address of image slot
  *
  * @param[in]   slot    slot nr to work on
