@@ -24,9 +24,19 @@
 #include "panic.h"
 #include "riotboot/slot.h"
 
+#ifdef MODULE_RIOTBOOT_BOOTGUARD
+#include "riotboot/bootguard.h"
+#endif
+
 void kernel_init(void)
 {
     int slot = riotboot_slot_choose();
+
+#ifdef MODULE_RIOTBOOT_BOOTGUARD
+    /* confirmed-boot: count boot attempts, roll back to the other slot after too
+     * many failures, and arm the watchdog before jumping. */
+    slot = riotboot_bootguard(slot);
+#endif
 
     if (slot != -1) {
         riotboot_slot_jump(slot);

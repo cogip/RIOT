@@ -33,3 +33,12 @@ endif
 ifneq (,$(filter riotboot_tinyusb_dfu, $(USEMODULE)))
   USEPKG += tinyusb
 endif
+
+ifneq (,$(filter riotboot_bootguard, $(USEMODULE)))
+  USEMODULE += riotboot_slot
+  FEATURES_REQUIRED += periph_wdt
+  FEATURES_REQUIRED += backup_ram
+  ifneq (,$(filter 1,$(CONFIG_RIOTBOOT_BOOTGUARD_ERASE)))
+    FEATURES_REQUIRED += periph_flashpage
+  endif
+endif
