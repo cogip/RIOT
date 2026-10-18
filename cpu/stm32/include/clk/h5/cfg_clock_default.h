@@ -148,6 +148,10 @@ extern "C" {
         ((CLOCK_PLL_SRC / CONFIG_CLOCK_PLL_M) * CONFIG_CLOCK_PLL_N) / CONFIG_CLOCK_PLL_P
 #endif
 
+/** PLL1 Q output, used as FDCAN kernel clock */
+#define CLOCK_PLL1_Q_OUT \
+        (((CLOCK_PLL_SRC / CONFIG_CLOCK_PLL_M) * CONFIG_CLOCK_PLL_N) / CONFIG_CLOCK_PLL_Q)
+
 /** Maximum SYSCLK at VOS0 */
 #define CLOCK_CORECLOCK_MAX             MHZ(250)
 #if CLOCK_CORECLOCK > CLOCK_CORECLOCK_MAX
