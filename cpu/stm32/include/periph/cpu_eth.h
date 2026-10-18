@@ -48,6 +48,66 @@ typedef struct {
                                      supported by all modes. */
 } eth_conf_t;
 
+#if defined(CPU_FAM_STM32H5) || defined(DOXYGEN)
+/**
+ * @brief   Layout of the MAC v5 RX/TX DMA descriptor
+ *
+ * @warning The meaning of the words differs between the read format, written
+ *          by the CPU, and the write-back format, written by the DMA
+ */
+typedef struct {
+    volatile uint32_t des0;     /**< Read: buffer address */
+    volatile uint32_t des1;     /**< Reserved in the formats used */
+    volatile uint32_t des2;     /**< TX read: buffer length and IRQ request */
+    volatile uint32_t des3;     /**< Ownership, frame length and status */
+} eth_v5_dma_desc_t;
+
+/**
+ * @name    Flags in DES3 of the MAC v5 RX DMA descriptor, read format
+ * @{
+ */
+#define RX_DESC_RD_BUF1V    (BIT24) /**< Buffer 1 address is valid */
+#define RX_DESC_RD_IOC      (BIT30) /**< Trigger IRQ on completion */
+#define RX_DESC_RD_OWN      (BIT31) /**< If set, descriptor is owned by DMA, otherwise by CPU */
+/** @} */
+/**
+ * @name    Flags in DES3 of the MAC v5 RX DMA descriptor, write-back format
+ * @{
+ */
+#define RX_DESC_WB_PL       (0x7FFFU) /**< Packet length, valid in the last descriptor */
+#define RX_DESC_WB_ES       (BIT15) /**< If set, an error occurred during RX */
+#define RX_DESC_WB_LD       (BIT28) /**< If set, descriptor is the last of a frame */
+#define RX_DESC_WB_CTXT     (BIT30) /**< If set, this is a context descriptor */
+#define RX_DESC_WB_OWN      (BIT31) /**< If set, descriptor is owned by DMA, otherwise by CPU */
+/** @} */
+/**
+ * @name    Flags in DES2 of the MAC v5 TX DMA descriptor, read format
+ * @{
+ */
+#define TX_DESC_RD_B1L      (0x3FFFU) /**< Buffer 1 length */
+#define TX_DESC_RD_IOC      (BIT31) /**< Trigger IRQ on completion */
+/** @} */
+/**
+ * @name    Flags in DES3 of the MAC v5 TX DMA descriptor, read format
+ * @{
+ */
+#define TX_DESC_RD_FL       (0x7FFFU) /**< Frame length */
+#define TX_DESC_RD_LD       (BIT28) /**< If set, buffer contains last segment of frame */
+#define TX_DESC_RD_FD       (BIT29) /**< If set, buffer contains first segment of frame */
+#define TX_DESC_RD_OWN      (BIT31) /**< If set, descriptor is owned by DMA, otherwise by CPU */
+/** @} */
+/**
+ * @name    Flags in DES3 of the MAC v5 TX DMA descriptor, write-back format
+ * @{
+ */
+#define TX_DESC_WB_EC       (BIT8)  /**< If set, TX was aborted due to excessive collisions */
+#define TX_DESC_WB_NC       (BIT10) /**< If set, no carrier was detected */
+#define TX_DESC_WB_ES       (BIT15) /**< If set, one or more error occurred */
+#define TX_DESC_WB_OWN      (BIT31) /**< If set, descriptor is owned by DMA, otherwise by CPU */
+/** @} */
+#endif /* CPU_FAM_STM32H5 */
+
+#if !defined(CPU_FAM_STM32H5) || defined(DOXYGEN)
 /**
  * @brief   Layout of enhanced RX/TX DMA descriptor
  *
@@ -147,6 +207,7 @@ typedef struct eth_dma_desc {
 #define TX_DESC_STAT_IC         (BIT30) /**< If set, trigger IRQ on completion */
 #define TX_DESC_STAT_OWN        (BIT31) /**< If set, descriptor is owned by DMA, otherwise by CPU */
 /** @} */
+#endif /* !CPU_FAM_STM32H5 */
 
 #ifdef MODULE_PERIPH_ETH_COMMON
 /**
