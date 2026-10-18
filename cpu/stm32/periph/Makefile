@@ -79,4 +79,11 @@ ifneq (,$(filter periph_can,$(FEATURES_USED)))
   endif
 endif
 
+ifneq (,$(filter periph_eth,$(FEATURES_USED)))
+  ifneq (,$(filter h5,$(CPU_FAM)))
+	SUBMODULES_NO_SRC += eth.c eth_common.c
+	SRC += eth_v5.c
+  endif
+endif
+
 include $(RIOTMAKE)/periph.mk
