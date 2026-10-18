@@ -28,6 +28,36 @@
 #define ENABLE_DEBUG 0
 #include "debug.h"
 
+#if defined(CPU_FAM_STM32H5) && !IS_ACTIVE(CONFIG_USE_CLOCK_PLL)
+#error "FDCAN on STM32H5 is clocked by PLL1Q, CONFIG_USE_CLOCK_PLL must be enabled"
+#endif
+
+#if defined(CPU_FAM_STM32H5)
+#define FDCAN_APB           APB12
+/* H5 has no PCLK kernel clock option, use PLL1Q */
+#define FDCAN_CLK_SRC_REG   (RCC->CCIPR5)
+#define FDCAN_CLK_SRC_MASK  (RCC_CCIPR5_FDCANSEL)
+#define FDCAN_CLK_SRC       (RCC_CCIPR5_FDCANSEL_0)
+#define FDCAN_KER_CLK       (CLOCK_PLL1_Q_OUT)
+#else
+#define FDCAN_APB           APB1
+/* Use the PCLK (APB1 peripheral) clock as this clock is always available */
+#define FDCAN_CLK_SRC_REG   (RCC->CCIPR)
+#define FDCAN_CLK_SRC_MASK  (RCC_CCIPR_FDCANSEL)
+#define FDCAN_CLK_SRC       (RCC_CCIPR_FDCANSEL_1)
+#define FDCAN_KER_CLK       (CLOCK_APB1)
+#endif
+
+/* fdcan_tq_ck = fdcan_ker_ck / CKDIV must not exceed fdcan_pclk */
+#define FDCAN_CKDIV_MIN     ((FDCAN_KER_CLK + CLOCK_APB1 - 1) / CLOCK_APB1)
+/* PDIV: 0 = /1, n = /2n */
+#define FDCAN_CKDIV         ((FDCAN_CKDIV_MIN == 1) ? 1 : (((FDCAN_CKDIV_MIN + 1) / 2) * 2))
+#if FDCAN_CKDIV > 30
+#error "FDCAN: no CKDIV value keeps fdcan_tq_ck below fdcan_pclk"
+#endif
+#define FDCAN_PDIV          ((FDCAN_CKDIV >> 1) << FDCAN_CKDIV_PDIV_Pos)
+#define FDCAN_TQ_CLK        (FDCAN_KER_CLK / FDCAN_CKDIV)
+
 #define CAN_MAX_WAIT_CHANGE (10000U)
 
 typedef enum {
@@ -219,21 +249,21 @@ void can_init(can_t *dev, const can_conf_t *conf)
     /* Set CAN device callbacks */
     dev->candev.driver = &candev_stm32_driver;
 
-    /* Use the PCLK (APB1 peripheral) clock by default as this clock is always available */
-    RCC->CCIPR &= ~RCC_CCIPR_FDCANSEL;
-    RCC->CCIPR |= RCC_CCIPR_FDCANSEL_1;
+    /* Select the FDCAN kernel clock source */
+    FDCAN_CLK_SRC_REG &= ~FDCAN_CLK_SRC_MASK;
+    FDCAN_CLK_SRC_REG |= FDCAN_CLK_SRC;
 
     /* Compute bittiming values for classic CAN */
     struct can_bittiming timing = { .bitrate = FDCANDEV_STM32_DEFAULT_BITRATE,
                                     .sample_point = FDCANDEV_STM32_DEFAULT_SPT };
-    can_device_calc_bittiming(CLOCK_APB1, &bittiming_const, &timing);
-    timing.tq = (timing.brp * NS_PER_SEC) / CLOCK_APB1;
+    can_device_calc_bittiming(FDCAN_TQ_CLK, &bittiming_const, &timing);
+    timing.tq = (timing.brp * NS_PER_SEC) / FDCAN_TQ_CLK;
 
     /* Compute bittiming values for FDCAN data stream */
     struct can_bittiming fd_data_timing = { .bitrate = FDCANDEV_STM32_DEFAULT_FD_DATA_BITRATE,
                                     .sample_point = FDCANDEV_STM32_DEFAULT_SPT };
-    can_device_calc_bittiming(CLOCK_APB1, &fd_data_bittiming_const, &fd_data_timing);
-    fd_data_timing.tq = (fd_data_timing.brp * NS_PER_SEC) / CLOCK_APB1;
+    can_device_calc_bittiming(FDCAN_TQ_CLK, &fd_data_bittiming_const, &fd_data_timing);
+    fd_data_timing.tq = (fd_data_timing.brp * NS_PER_SEC) / FDCAN_TQ_CLK;
 
     /* Save the calculated bittimings */
     memcpy(&dev->candev.bittiming, &timing, sizeof(timing));
@@ -646,6 +676,19 @@ void candev_stm32_set_pins(can_t *dev, gpio_t tx_pin, gpio_t rx_pin,
     gpio_init_af(tx_pin, af);
 }
 
+/* CKDIV is shared by all instances and only writable with FDCAN1 in INIT+CCE */
+static void set_clock_divider(void)
+{
+    if ((FDCAN_CONFIG->CKDIV & FDCAN_CKDIV_PDIV) == FDCAN_PDIV) {
+        return;
+    }
+
+    can_mode_t mode = get_mode(FDCAN1);
+    set_mode(FDCAN1, MODE_INIT);
+    FDCAN_CONFIG->CKDIV = FDCAN_PDIV;
+    set_mode(FDCAN1, mode);
+}
+
 static int _init(candev_t *candev)
 {
     can_t *dev = container_of(candev, can_t, candev);
@@ -661,10 +704,10 @@ static int _init(candev_t *candev)
     dev->isr_flags.isr_rx = 0;
 
     /* Enable device clock */
-    periph_clk_en(APB1, dev->conf->rcc_mask);
+    periph_clk_en(FDCAN_APB, dev->conf->rcc_mask);
 
-    DEBUG("%s: FDCAN%u RCC->CCIPR = %lx\n",
-          __func__, get_channel_id(can), RCC->CCIPR);
+    DEBUG("%s: FDCAN%u clock source register = %lx\n",
+          __func__, get_channel_id(can), FDCAN_CLK_SRC_REG);
 
     _status[get_channel(can)] = STATUS_ON;
 
@@ -672,6 +715,7 @@ static int _init(candev_t *candev)
     candev_stm32_set_pins(dev, dev->conf->tx_pin, dev->conf->rx_pin, dev->conf->af);
 
     set_mode(can, MODE_INIT);
+    set_clock_divider();
 
     set_bit_timing(dev);
 
@@ -1136,7 +1180,7 @@ static void turn_off(can_t *dev)
     _status[get_channel(dev->conf->can)] = STATUS_SLEEP;
 
     if (dev->conf->en_deep_sleep_wake_up) {
-        periph_clk_dis(APB1, dev->conf->rcc_mask);
+        periph_clk_dis(FDCAN_APB, dev->conf->rcc_mask);
         enable_gpio_int(dev);
     }
 
@@ -1159,7 +1203,7 @@ static void turn_on(can_t *dev)
         if (dev->conf->en_deep_sleep_wake_up) {
             disable_gpio_int(dev);
         }
-        periph_clk_en(APB1, dev->conf->rcc_mask);
+        periph_clk_en(FDCAN_APB, dev->conf->rcc_mask);
     }
 
     _status[get_channel(dev->conf->can)] = STATUS_ON;
@@ -1340,7 +1384,7 @@ static int _get(candev_t *candev, canopt_t opt, void *value, size_t max_len)
                 res = -EOVERFLOW;
             }
             else {
-                *((uint32_t *)value) = CLOCK_APB1;
+                *((uint32_t *)value) = FDCAN_TQ_CLK;
                 res = sizeof(uint32_t);
             }
             break;
