@@ -14,6 +14,7 @@ and a user button.
 - UART (USART1 on PA9/PA10, wired to the ST-LINK VCP)
 - GPIO, user LEDs and button
 - Timer (TIM2)
+- CAN FD (FDCAN2 on PB5/PB6, wired to the on-board transceiver)
 
 ## Flashing the board
 
