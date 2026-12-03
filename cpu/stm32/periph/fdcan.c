@@ -566,13 +566,16 @@ static void unset_standard_filter(FDCAN_GlobalTypeDef *can, uint8_t filter_id)
           *fls_ram_address
           );
 
-    /* Update LSS value if necessary */
+    /* Shrink the list only when its last filter is removed */
     uint8_t lss_value = (can->RXGFC & FDCAN_RXGFC_LSS) >> FDCAN_RXGFC_LSS_Pos;
-    can->RXGFC &= ~FDCAN_RXGFC_LSS;
-    can->RXGFC |= lss_value > 0 ? lss_value-- : 0;
+    if (filter_id + 1 == lss_value) {
+        can->RXGFC &= ~FDCAN_RXGFC_LSS;
+        can->RXGFC |= (uint32_t)filter_id << FDCAN_RXGFC_LSS_Pos;
+    }
 
-    DEBUG("%s: FDCAN%u new LSS value is %u\n",
-          __func__, get_channel_id(can), filter_id);
+    DEBUG("%s: FDCAN%u new LSS value is %lu\n",
+          __func__, get_channel_id(can),
+          (can->RXGFC & FDCAN_RXGFC_LSS) >> FDCAN_RXGFC_LSS_Pos);
 }
 
 static void unset_extended_filter(FDCAN_GlobalTypeDef *can, uint8_t filter_id)
@@ -590,13 +593,16 @@ static void unset_extended_filter(FDCAN_GlobalTypeDef *can, uint8_t filter_id)
           *fle_ram_address_f0
           );
 
-    /* Update LSE value */
+    /* Shrink the list only when its last filter is removed */
     uint8_t lse_value = (can->RXGFC & FDCAN_RXGFC_LSE) >> FDCAN_RXGFC_LSE_Pos;
-    can->RXGFC &= ~FDCAN_RXGFC_LSE;
-    can->RXGFC |= lse_value > 0 ? lse_value-- : 0;
+    if (filter_id + 1 == lse_value) {
+        can->RXGFC &= ~FDCAN_RXGFC_LSE;
+        can->RXGFC |= (uint32_t)filter_id << FDCAN_RXGFC_LSE_Pos;
+    }
 
-    DEBUG("%s: FDCAN%u new LSE value is %u\n",
-          __func__, get_channel_id(can), filter_id);
+    DEBUG("%s: FDCAN%u new LSE value is %lu\n",
+          __func__, get_channel_id(can),
+          (can->RXGFC & FDCAN_RXGFC_LSE) >> FDCAN_RXGFC_LSE_Pos);
 }
 
 /**
