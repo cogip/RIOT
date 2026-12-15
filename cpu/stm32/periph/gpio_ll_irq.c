@@ -131,7 +131,7 @@ static IRQn_Type get_irqn(uint8_t pin)
     /* TODO: Come up with a way that this doesn't need updates whenever a new
      * MCU family gets added */
 #if defined(CPU_FAM_STM32L5) || defined(CPU_FAM_STM32U3) || \
-    defined(CPU_FAM_STM32U5)
+    defined(CPU_FAM_STM32U5) || defined(CPU_FAM_STM32H5)
     return EXTI0_IRQn + pin;
 #elif defined(CPU_FAM_STM32F0) || defined(CPU_FAM_STM32L0) || \
     defined(CPU_FAM_STM32G0) || defined(CPU_FAM_STM32C0)
