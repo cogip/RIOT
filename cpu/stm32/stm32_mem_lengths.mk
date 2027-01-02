@@ -215,7 +215,7 @@ else ifeq ($(STM32_TYPE), H)
     ifneq (, $(filter $(STM32_MODEL), 563 573))
       RAM_LEN = 640K
     endif
-  else
+  else ifeq ($(STM32_FAMILY), 7)
     RAM_START_ADDR = 0x24000000
     ifeq ($(STM32_MODEL), 723)
       RAM_LEN = 320K

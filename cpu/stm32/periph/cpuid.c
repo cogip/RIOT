@@ -21,7 +21,11 @@
 #include "periph/cpuid.h"
 
 #if defined(CPU_FAM_STM32H5)
-/* The UID sits in the read-only area, a cached read of it is a bus fault */
+/**
+ * @brief   Read the unique ID with the instruction cache off
+ *
+ * The UID sits in the read-only area, a cached read of it is a bus fault.
+ */
 void cpuid_get(void *id)
 {
     unsigned state = irq_disable();
