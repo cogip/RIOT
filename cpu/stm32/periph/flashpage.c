@@ -331,10 +331,6 @@ void flashpage_write(void *target_addr, const void *data, size_t len)
 #if defined(CPU_FAM_STM32H5)
         /* data_addr[i] is a 128-bit aggregate here, not a scalar */
         DEBUG("[flashpage_raw] writing quadword to %p\n", (void *)dst);
-#else
-        DEBUG("[flashpage_raw] writing %c to %p\n", (char)data_addr[i], dst);
-#endif
-#if defined(CPU_FAM_STM32H5)
         /* The quadword must not be interrupted, as in the ST HAL */
         unsigned state = irq_disable();
         *dst++ = data_addr[i];
@@ -342,6 +338,7 @@ void flashpage_write(void *target_addr, const void *data, size_t len)
         __DSB();
         irq_restore(state);
 #else
+        DEBUG("[flashpage_raw] writing %c to %p\n", (char)data_addr[i], dst);
         *dst++ = data_addr[i];
 #endif
 #if defined(CPU_FAM_STM32F7)
