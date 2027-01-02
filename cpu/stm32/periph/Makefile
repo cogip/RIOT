@@ -72,10 +72,17 @@ ifneq (,$(filter periph_wdt,$(USEMODULE)))
 endif
 
 ifneq (,$(filter periph_can,$(FEATURES_USED)))
-  ifneq (,$(filter g4,$(CPU_FAM)))
+  ifneq (,$(filter g4 h5,$(CPU_FAM)))
 	SRC += fdcan.c
   else
 	SRC += classiccan.c
+  endif
+endif
+
+ifneq (,$(filter periph_eth,$(FEATURES_USED)))
+  ifneq (,$(filter h5,$(CPU_FAM)))
+	SUBMODULES_NO_SRC += eth.c eth_common.c
+	SRC += eth_v5.c
   endif
 endif
 

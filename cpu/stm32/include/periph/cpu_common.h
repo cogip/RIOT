@@ -43,7 +43,8 @@ extern "C" {
 /**
  * @brief   Starting address of the CPU ID
  */
-#ifndef CPUID_ADDR
+#if !defined(CPUID_ADDR) && !defined(CPU_FAM_STM32H5)
+/* STM32H5: cpuid_get() is in cpu/stm32/periph/cpuid.c */
 #define CPUID_ADDR          (UID_BASE)
 #endif
 
@@ -61,7 +62,8 @@ extern "C" {
       defined(CPU_FAM_STM32G0) || defined(CPU_FAM_STM32L5) || \
       defined(CPU_FAM_STM32U3) || defined(CPU_FAM_STM32MP1) || \
       defined(CPU_FAM_STM32WL) || defined(CPU_FAM_STM32C0) || \
-      defined(CPU_FAM_STM32H7) || defined(CPU_FAM_STM32U5)
+      defined(CPU_FAM_STM32H5) || defined(CPU_FAM_STM32H7) || \
+      defined(CPU_FAM_STM32U5)
 #define CLOCK_LSI           (32000U)
 #else
 #error "error: LSI clock speed not defined for your target CPU"
@@ -81,7 +83,7 @@ extern "C" {
         defined(CPU_FAM_STM32G0)
             #define APB1_PERIPH_EN              RCC->APBENR1
             #define APB12_PERIPH_EN             RCC->APBENR2
-#elif   defined(CPU_FAM_STM32H7)
+#elif   defined(CPU_FAM_STM32H5) || defined(CPU_FAM_STM32H7)
             #define APB1_PERIPH_EN              RCC->APB1LENR
             #define APB12_PERIPH_EN             RCC->APB1HENR
 #elif   defined(CPU_FAM_STM32MP1)
@@ -158,7 +160,7 @@ extern "C" {
 #endif
 
 /* if CPU has AHB3 bus */
-#if     defined(CPU_FAM_STM32F3)
+#if     defined(CPU_FAM_STM32F3) || defined(CPU_FAM_STM32H5)
             /* CPU has AHB3, but no periph enable registers for the bus. */
             #undef AHB3_PERIPH_EN               /* not defined */
 #elif   defined(CPU_FAM_STM32F4) && defined(RCC_AHB3_SUPPORT)
@@ -180,7 +182,7 @@ extern "C" {
 #if     defined(CPU_FAM_STM32MP1)
             #define AHB4_PERIPH_EN              RCC->MC_AHB4ENSETR
             #define AHB4_PERIPH_DIS             RCC->MC_AHB4ENCLRR
-#elif   defined(CPU_FAM_STM32H7)
+#elif   defined(CPU_FAM_STM32H5) || defined(CPU_FAM_STM32H7)
             #define AHB4_PERIPH_EN              RCC->AHB4ENR
 #elif   defined(AHB4PERIPH_BASE)
             /* AHB3ENR is not a typo here. It controls both AHB3 and AHB4. */
