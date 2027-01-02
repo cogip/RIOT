@@ -64,7 +64,7 @@
 #define LINK_STATE_NOTIFIED_UP      (LINK_STATE_NOTIFIED | LINK_STATE_UP)
 
 #ifndef ETH_RX_DESCRIPTOR_COUNT
-#define ETH_RX_DESCRIPTOR_COUNT     (6U)
+#define ETH_RX_DESCRIPTOR_COUNT     (7U)
 #endif
 #ifndef ETH_TX_DESCRIPTOR_COUNT
 #define ETH_TX_DESCRIPTOR_COUNT     (8U)
@@ -77,7 +77,8 @@
 #warning "ETH_RX_BUFFER_SIZE is not a multiple of 16"
 #endif
 
-#if ETH_RX_DESCRIPTOR_COUNT * ETH_RX_BUFFER_SIZE < 1524U
+/* The DMA stops on the tail descriptor, so one descriptor always stays empty */
+#if (ETH_RX_DESCRIPTOR_COUNT - 1U) * ETH_RX_BUFFER_SIZE < 1524U
 #warning "Total RX buffers lower than the maximum frame size, you won't receive huge frames!"
 #endif
 
@@ -341,9 +342,8 @@ static int stm32_eth_init(netdev_t *netdev)
     ETH->MACPFR = ETH_MACPFR_PM;
     ETH->MACTFCR = 0;
     ETH->MACRFCR = 0;
-    /* TXQEN (bits 3:2) resets to disabled and is not defined by CMSIS */
-    /* store forward */
-    ETH->MTLTQOMR = ETH_MTLTQOMR_TSF | (0x2UL << 2);
+    /* store forward, keep the reset TX queue size (TQS) and enable (TXQEN) */
+    ETH->MTLTQOMR |= ETH_MTLTQOMR_TSF;
     ETH->MTLRQOMR = ETH_MTLRQOMR_RSF;
 
     /* configure DMA */
@@ -486,7 +486,7 @@ static int get_rx_frame_size(void)
 {
     unsigned i = rx_idx;
 
-    for (unsigned n = 0; n < ETH_RX_DESCRIPTOR_COUNT; n++) {
+    for (unsigned n = 0; n < ETH_RX_DESCRIPTOR_COUNT - 1U; n++) {
         uint32_t des3 = rx_desc[i].des3;
         if (des3 & RX_DESC_WB_OWN) {
             return -EAGAIN;
